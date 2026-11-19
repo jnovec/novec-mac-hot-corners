@@ -10,7 +10,7 @@ Rohy je nativní aplikace pro macOS, která umožňuje nastavit uspořádanou se
 
 ## Jazyky aplikace
 
-Aplikace automaticky používá jazyk preferovaný v macOS: **češtinu, angličtinu nebo němčinu**. Pokud není žádný z těchto jazyků v jazykových preferencích dostupný, použije se angličtina. Jazyk lze samostatně nastavit pro NOVEC Hot Corners v **Nastavení systému → Obecné → Jazyk a oblast → Aplikace** (při změně aplikaci znovu spusť). Všechny překlady jsou součástí instalačního balíčku a fungují offline.
+Aplikace automaticky používá jazyk preferovaný v macOS: **češtinu, angličtinu nebo němčinu**. Pokud není žádný z těchto jazyků v jazykových preferencích dostupný, použije se angličtina. Jazyk lze samostatně nastavit pro Rohy v **Nastavení systému → Obecné → Jazyk a oblast → Aplikace** (při změně aplikaci znovu spusť). Všechny překlady jsou součástí instalačního balíčku a fungují offline.
 
 ## Co aplikace umí
 
