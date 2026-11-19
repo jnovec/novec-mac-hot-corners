@@ -1,8 +1,8 @@
-# NOVEC Mac Hot Corners
+# Rohy
 
 **Čeština** | [English](README.en.md)
 
-Nativní aplikace pro macOS, která umožňuje nastavit samostatnou akci pro každý ze čtyř aktivních rohů obrazovky. Verze **0.3.0** přidává automatické přizpůsobení jazyku macOS (čeština, angličtina, němčina) a zachovává grafické ovládání všech rohů.
+Rohy je nativní aplikace pro macOS, která umožňuje nastavit uspořádanou sekvenci akcí pro každý ze čtyř aktivních rohů obrazovky. Verze **2.0 alpha** přidává automatické přizpůsobení jazyku macOS (čeština, angličtina, němčina) a zachovává grafické ovládání všech rohů.
 
 ![NOVEC Mac Hot Corners v0.2 – grafické nastavení všech čtyř aktivních rohů](docs/images/novec-hot-corners-gui-v0.2.webp)
 
@@ -14,11 +14,11 @@ Aplikace automaticky používá jazyk preferovaný v macOS: **češtinu, anglič
 
 ## Co aplikace umí
 
-V nabídce **NOVEC Hot Corners → Nastavení aktivních rohů…** lze pro každý roh nezávisle zvolit:
+V nabídce **Rohy → Nastavení aktivních rohů…** lze pro každý roh nezávisle nastavit posloupnost jedné či více akcí a změnit jejich pořadí přetažením. K dispozici jsou:
 
-- Mission Control, zobrazení oken aplikace nebo plochy (nativní funkce macOS).
+- Mission Control, zobrazení oken aplikace nebo plochy (samostatná nativní akce macOS).
 - Spuštění nástroje Screenshot, systémového diktování pomocí **Fn + D** nebo stisknutí Enter.
-- Vlastní klávesovou zkratku, například `cmd+shift+5`, `ctrl+up` nebo `fn+d`.
+- Vyhledatelný katalog obsahuje **1 858 kombinací** podporovaných kláves a modifikátorů; lze také zadat vlastní zkratku, například `cmd+shift+5`, `ctrl+up` či `fn+d`.
 - Spuštění vlastního příkazu v Terminálu.
 - Otevření nainstalované aplikace vybrané v dialogu.
 - Vypnutí akce pro konkrétní roh.
@@ -36,11 +36,10 @@ Grafické rozhraní obsahuje mapu rohů, přepínače povolení a nastavitelnou 
 
 ## Instalace
 
-1. Otevři [nejnovější vydání](https://github.com/jnovec/novec-mac-hot-corners/releases/latest).
-2. Stáhni soubor **NOVEC-Hot-Corners-v0.3.0-macOS-universal.zip**. **Nestahuj** automaticky generovaný archiv „Source code“.
-3. Rozbal **celý** ZIP a otevři soubor `install.command` vedle `NOVEC Hot Corners.app`.
-4. V **Nastavení systému → Soukromí a zabezpečení → Zpřístupnění** aplikaci povol. Pro funkci diktování zapni také systémové diktování v nastavení Klávesnice.
-5. Při prvním spuštění se otevře okno nastavení. Později ho otevřeš pomocí **ikony NOVEC v liště nabídek**.
+1. Otevři [GitHub Actions](https://github.com/jnovec/novec-mac-hot-corners/actions/workflows/build-release.yml) a vyber úspěšný běh větve `feature/rohy-v2-alpha`.
+2. Z jeho artefaktů stáhni **Rohy-macOS-universal**, rozbal ZIP a spusť `install.command` vedle `Rohy.app`.
+3. V **Nastavení systému → Soukromí a zabezpečení → Zpřístupnění** aplikaci povol. Pro funkci diktování zapni také systémové diktování v nastavení Klávesnice.
+4. Nastavení pak otevřeš přes ikonu Rohy v liště nabídek.
 
 Instalátor uloží zálohu předchozí verze, nainstaluje aplikaci do `~/Applications`, spustí ji a zaregistruje automatické spouštění po přihlášení. Není potřeba Docker, n8n ani administrátorské oprávnění.
 

@@ -16,7 +16,7 @@
 "status.saved" = "Einstellungen gespeichert";
 "status.screenshotOpened" = "Geöffnet: Bildschirmfoto";
 "status.invalidShortcut" = "Ungültige Tastenkombination";
-"status.accessibilityNeeded" = "Bedienungshilfen für NOVEC Hot Corners erlauben";
+"status.accessibilityNeeded" = "Bedienungshilfen für Rohy erlauben";
 "status.keyEventFailed" = "Tastaturereignis konnte nicht erstellt werden";
 "status.keyPosted" = "Gesendet: %@";
 "status.shortcutName" = "Tastenkombination";
@@ -28,10 +28,13 @@
 "status.applicationStarted" = "App gestartet";
 "status.applicationFailed" = "App konnte nicht gestartet werden";
 "menu.settings" = "Aktive Ecken einstellen…";
-"menu.quit" = "NOVEC Hot Corners beenden";
-"window.title" = "NOVEC Hot Corners — Einstellungen";
+"menu.quit" = "Rohy beenden";
+"window.title" = "Rohy — Einstellungen";
 "ui.enabled" = "Ecke aktiviert";
 "ui.action" = "Aktion";
+"ui.actions" = "Aktionsfolge";
+"ui.searchShortcuts" = "Tastenkürzel suchen";
+"ui.shortcutPickerHelp" = "Tastenkürzel suchen";
 "ui.shortcutPlaceholder" = "z. B. cmd+shift+5";
 "ui.invalidShortcut" = "Ungültige Tastenkombination";
 "ui.shortcutExamples" = "Beispiele: cmd+shift+5, ctrl+up, fn+d";

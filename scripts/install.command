@@ -1,15 +1,16 @@
 #!/bin/bash
-# Standalone NOVEC Hot Corners installer; no n8n or admin access needed.
+# Standalone Rohy installer; no n8n or admin access needed.
 set -euo pipefail
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "NOVEC Hot Corners requires macOS." >&2
+  echo "Rohy requires macOS." >&2
   exit 1
 fi
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-SOURCE_APP="$ROOT/NOVEC Hot Corners.app"
+SOURCE_APP="$ROOT/Rohy.app"
 DEST_DIR="$HOME/Applications"
-DEST_APP="$DEST_DIR/NOVEC Hot Corners.app"
+DEST_APP="$DEST_DIR/Rohy.app"
+LEGACY_APP="$DEST_DIR/NOVEC Hot Corners.app"
 LABEL="online.novec.hotcorners"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 APP_BINARY="$DEST_APP/Contents/MacOS/novec-hot-corners"
@@ -23,13 +24,21 @@ fi
 codesign --verify --deep --strict "$SOURCE_APP"
 mkdir -p "$DEST_DIR" "$HOME/Library/LaunchAgents"
 
-# Stop only the previously installed NOVEC helper.
+# Stop the previous login agent and old NOVEC-named bundle before migration.
+launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+pkill -TERM -f "^$LEGACY_APP/Contents/MacOS/novec-hot-corners$" 2>/dev/null || true
 pkill -TERM -f "^$APP_BINARY$" 2>/dev/null || true
 
-# Back up previous version for manual rollback.
+if [[ -d "$LEGACY_APP" ]]; then
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  mv "$LEGACY_APP" "$DEST_DIR/NOVEC Hot Corners.backup-$stamp.app"
+  echo "Previous NOVEC Hot Corners app backed up for migration."
+fi
+
+# Back up previous Rohy version for manual rollback.
 if [[ -d "$DEST_APP" ]]; then
   stamp="$(date +%Y%m%d-%H%M%S)"
-  backup="$DEST_DIR/NOVEC Hot Corners.backup-$stamp.app"
+  backup="$DEST_DIR/Rohy.backup-$stamp.app"
   mv "$DEST_APP" "$backup"
   echo "Previous app backed up to $backup"
 fi
@@ -62,7 +71,7 @@ PLIST_XML
 plutil -lint "$PLIST"
 # Show the new settings GUI on first launch. The login agent uses --background.
 if ! open -a "$DEST_APP"; then
-  echo "macOS blocked the launch. Open System Settings > Privacy & Security, use Open Anyway, then open NOVEC Hot Corners again." >&2
+  echo "macOS blocked the launch. Open System Settings > Privacy & Security, use Open Anyway, then open Rohy again." >&2
   exit 2
 fi
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
@@ -74,6 +83,6 @@ fi
 
 echo ""
 echo "Installed at $DEST_APP"
-echo "Enable NOVEC Hot Corners in System Settings > Privacy & Security > Accessibility."
+echo "Enable Rohy in System Settings > Privacy & Security > Accessibility."
 echo "Ensure Dictation is enabled in System Settings > Keyboard."
-echo "Settings: use the NOVEC menu bar icon to configure each corner.\nDefaults: TL Mission Control; TR Fn+D Dictation; BL Screenshot; BR Enter."
+echo "Settings: use the Rohy menu bar icon to configure each corner.\nDefaults: TL Mission Control; TR Fn+D Dictation; BL Screenshot; BR Enter."

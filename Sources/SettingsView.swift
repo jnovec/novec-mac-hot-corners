@@ -23,12 +23,34 @@ struct CornerSettingsCard: View {
         Binding(get: { rule.enabled }, set: { new in change { $0.enabled = new } })
     }
 
-    private var shortcut: Binding<String> {
-        Binding(get: { rule.shortcut }, set: { new in change { $0.shortcut = new } })
-    }
+    private var shortcut: Binding<String> { Binding(get: { rule.shortcut }, set: { new in change { $0.shortcut = new } }) }
+    private var actions: Binding<[CornerAction]> { Binding(get: { rule.actions }, set: { new in change { $0.actions = new } }) }
+    @State private var draggedIndex: Int?
 
     private var command: Binding<String> {
         Binding(get: { rule.command }, set: { new in change { $0.command = new } })
+    }
+
+    @ViewBuilder private func actionDetails(_ action: CornerAction) -> some View {
+        if action == .shortcut {
+            if KeyboardShortcut.parse(rule.shortcut) == nil { Text(L10n.text("ui.invalidShortcut")).foregroundStyle(.orange) }
+        } else if action == .terminalCommand {
+            TextField(L10n.text("ui.commandPlaceholder"), text: command).textFieldStyle(.roundedBorder)
+            Text(L10n.text("ui.commandWarning")).font(.caption).foregroundStyle(.orange)
+        } else if action == .launchApplication {
+            Button(L10n.text("ui.chooseApp")) {
+                let panel = NSOpenPanel(); panel.allowedContentTypes = [.application]
+                if panel.runModal() == .OK, let url = panel.url { change { $0.applicationPath = url.path } }
+            }
+            Text(rule.applicationPath.isEmpty
+                 ? L10n.text("ui.applicationNotSelected")
+                 : URL(fileURLWithPath: rule.applicationPath).lastPathComponent)
+                .font(.caption)
+        } else if action == .dictation {
+            Text(L10n.text("ui.dictationInfo")).font(.caption).foregroundStyle(.secondary)
+        } else if action.dockValue != nil {
+            Text(L10n.text("ui.nativeActionInfo")).font(.caption).foregroundStyle(.secondary)
+        }
     }
 
     var body: some View {
@@ -45,66 +67,34 @@ struct CornerSettingsCard: View {
                     .frame(width: 8, height: 8)
             }
 
-            Picker(L10n.text("ui.action"), selection: action) {
-                ForEach(CornerAction.allCases) { choice in
-                    Text(choice.label).tag(choice)
-                }
+            HStack {
+                Text(L10n.text("ui.actions"))
+                Spacer()
+                Button("＋") { change { $0.actions.append(.enter) } }
+                    .disabled(rule.usesNativeDockAction)
             }
-            .labelsHidden()
-            .frame(maxWidth: .infinity)
+            ForEach(Array(rule.actions.enumerated()), id: \.offset) { index, item in
+                HStack {
+                    Image(systemName: item.icon).frame(width: 20)
+                    Picker(L10n.text("ui.action"), selection: Binding(get: { rule.actions[index] }, set: { value in change { $0.actions[index] = value } })) {
+                        ForEach(CornerAction.allCases.filter { rule.actions.count == 1 || $0.dockValue == nil }) { choice in Text(choice.label).tag(choice) }
+                    }.labelsHidden()
+                    if item == .shortcut {
+                        ShortcutChooser(selection: shortcut)
+                    }
+                    Button(role: .destructive) { change { $0.actions.remove(at: index) } } label: { Image(systemName: "minus.circle") }
+                }
+                .onDrag {
+                    draggedIndex = index
+                    return NSItemProvider(object: "corner-action" as NSString)
+                }
+                .onDrop(of: [.plainText], delegate: ActionReorderDelegate(index: index, actions: actions, draggedIndex: $draggedIndex))
+                actionDetails(item)
+            }
 
             Toggle(L10n.text("ui.enabled"), isOn: enabled)
                 .toggleStyle(.checkbox)
 
-            if rule.action == .shortcut {
-                TextField(L10n.text("ui.shortcutPlaceholder"), text: shortcut)
-                    .textFieldStyle(.roundedBorder)
-                if KeyboardShortcut.parse(rule.shortcut) == nil {
-                    Label(L10n.text("ui.invalidShortcut"), systemImage: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                } else {
-                    Text(L10n.text("ui.shortcutExamples"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } else if rule.action == .terminalCommand {
-                TextField(L10n.text("ui.commandPlaceholder"), text: command)
-                    .textFieldStyle(.roundedBorder)
-                Text(L10n.text("ui.commandWarning"))
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if rule.action == .launchApplication {
-                HStack(spacing: 6) {
-                    Text(rule.applicationPath.isEmpty
-                         ? L10n.text("ui.applicationNotSelected")
-                         : URL(fileURLWithPath: rule.applicationPath).lastPathComponent)
-                        .lineLimit(1)
-                        .foregroundStyle(rule.applicationPath.isEmpty ? .secondary : .primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(L10n.text("ui.choose")) {
-                        let panel = NSOpenPanel()
-                        panel.title = L10n.text("ui.chooseApp")
-                        panel.allowedContentTypes = [.application]
-                        panel.allowsOtherFileTypes = false
-                        panel.canChooseDirectories = false
-                        panel.canChooseFiles = true
-                        if panel.runModal() == .OK, let url = panel.url {
-                            change { $0.applicationPath = url.path }
-                        }
-                    }
-                    .controlSize(.small)
-                }
-            } else if rule.action == .dictation {
-                Text(L10n.text("ui.dictationInfo"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else if rule.action.dockValue != nil {
-                Text(L10n.text("ui.nativeActionInfo"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
 
             Spacer(minLength: 0)
         }
@@ -118,6 +108,76 @@ struct CornerSettingsCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 16)
                 .strokeBorder(Color.primary.opacity(0.09))
+        }
+    }
+}
+
+struct ActionReorderDelegate: DropDelegate {
+    let index: Int
+    let actions: Binding<[CornerAction]>
+    let draggedIndex: Binding<Int?>
+
+    func dropEntered(info: DropInfo) {
+        guard let source = draggedIndex.wrappedValue,
+              actions.wrappedValue.indices.contains(source),
+              actions.wrappedValue.indices.contains(index),
+              source != index else { return }
+        actions.wrappedValue = CornerRule.reordered(actions.wrappedValue, from: source, to: index)
+        draggedIndex.wrappedValue = index
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggedIndex.wrappedValue = nil
+        return true
+    }
+}
+
+struct ShortcutChooser: View {
+    @Binding var selection: String
+    @State private var query = ""
+    @State private var isPresented = false
+
+    private var matches: [ShortcutChoice] {
+        KeyboardShortcut.catalog.filter {
+            query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    var body: some View {
+        Button { isPresented.toggle() } label: {
+            Image(systemName: "magnifyingglass")
+        }
+        .help(L10n.text("ui.shortcutPickerHelp"))
+        .popover(isPresented: $isPresented, arrowEdge: .trailing) {
+            VStack(alignment: .leading, spacing: 8) {
+                TextField(L10n.text("ui.searchShortcuts"), text: $query)
+                    .textFieldStyle(.roundedBorder)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 2) {
+                        ForEach(matches) { item in
+                            Button {
+                                selection = item.id
+                                isPresented = false
+                            } label: {
+                                HStack {
+                                    Text(item.title)
+                                    Spacer()
+                                    if selection == item.id { Image(systemName: "checkmark") }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(width: 280, height: 220)
+                TextField(L10n.text("ui.shortcutPlaceholder"), text: $selection)
+                    .textFieldStyle(.roundedBorder)
+            }
+            .padding(12)
+            .frame(width: 310)
         }
     }
 }
@@ -213,7 +273,8 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 14) {
                 Image(systemName: "square.dashed.inset.filled")
                     .font(.system(size: 32))
@@ -222,13 +283,13 @@ struct SettingsView: View {
                     .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("NOVEC Hot Corners")
+                    Text("Rohy")
                         .font(.system(size: 26, weight: .bold))
                     Text(L10n.text("ui.subtitle"))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("v0.3")
+                Text("v2.0 α")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
@@ -287,8 +348,9 @@ struct SettingsView: View {
                     .buttonStyle(.borderedProminent)
                 }
             }
+            }
+            .padding(24)
         }
-        .padding(24)
         .frame(minWidth: 1060, minHeight: 655)
     }
 }

@@ -59,15 +59,19 @@ final class CornerMonitor {
         guard let corner = hovered, let entered = entryTime, armed else { return }
         let rule = store.config.rule(corner)
         guard rule.enabled,
-              rule.action != .none,
-              rule.action.dockValue == nil,
+              rule.hasMonitorAction,
+              !rule.usesNativeDockAction,
               Date().timeIntervalSince(entered) >= max(0.2, store.config.hoverDelay),
               Date().timeIntervalSince(lastActivation) >= cooldown else { return }
 
         armed = false
         lastActivation = Date()
-        Diagnostics.write("corner=\(corner.rawValue) action=\(rule.action.rawValue)")
-        execute(rule)
+        Diagnostics.write("corner=\(corner.rawValue) actions=\(rule.actions.map(\.rawValue).joined(separator: ","))")
+        for action in rule.actions where action != .none {
+            var single = rule
+            single.actions = [action]
+            execute(single)
+        }
     }
 
     private func execute(_ rule: CornerRule) {

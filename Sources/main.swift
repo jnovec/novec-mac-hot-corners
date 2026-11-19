@@ -26,7 +26,7 @@ final class NOVECAppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(
             systemSymbolName: "square.dashed.inset.filled",
-            accessibilityDescription: "NOVEC Hot Corners"
+            accessibilityDescription: "Rohy"
         )
         if item.button?.image == nil { item.button?.title = "⌗" }
 

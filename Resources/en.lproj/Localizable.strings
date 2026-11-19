@@ -16,7 +16,7 @@
 "status.saved" = "Settings saved";
 "status.screenshotOpened" = "Opened: Screenshot";
 "status.invalidShortcut" = "Invalid keyboard shortcut";
-"status.accessibilityNeeded" = "Enable Accessibility for NOVEC Hot Corners";
+"status.accessibilityNeeded" = "Enable Accessibility for Rohy";
 "status.keyEventFailed" = "Could not create keyboard event";
 "status.keyPosted" = "Sent: %@";
 "status.shortcutName" = "Keyboard shortcut";
@@ -28,10 +28,13 @@
 "status.applicationStarted" = "Application launched";
 "status.applicationFailed" = "Failed to launch application";
 "menu.settings" = "Hot Corner Settings…";
-"menu.quit" = "Quit NOVEC Hot Corners";
-"window.title" = "NOVEC Hot Corners — Settings";
+"menu.quit" = "Quit Rohy";
+"window.title" = "Rohy — Settings";
 "ui.enabled" = "Corner enabled";
 "ui.action" = "Action";
+"ui.actions" = "Action sequence";
+"ui.searchShortcuts" = "Search keyboard shortcuts";
+"ui.shortcutPickerHelp" = "Search shortcuts";
 "ui.shortcutPlaceholder" = "e.g. cmd+shift+5";
 "ui.invalidShortcut" = "Invalid shortcut";
 "ui.shortcutExamples" = "Examples: cmd+shift+5, ctrl+up, fn+d";

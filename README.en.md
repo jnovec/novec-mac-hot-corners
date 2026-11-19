@@ -1,8 +1,8 @@
 [Čeština](README.md) | **English**
 
-# NOVEC Mac Hot Corners
+# Rohy
 
-Native macOS app with a four-corner control panel and menu bar access. Version **0.3.0** adds native language selection based on macOS preferences (Czech, English, German) and keeps the four-corner graphical editor.
+Rohy is a native macOS app. Version **2.0 alpha** lets each corner run an ordered action sequence, reorderable by drag and drop. The searchable keyboard-shortcut catalog contains **1,858 combinations** of supported keys and modifiers; custom shortcuts can also be entered manually.
 
 ![NOVEC Mac Hot Corners v0.2 – graphical settings for all four hot corners](docs/images/novec-hot-corners-gui-v0.2.webp)
 
@@ -14,11 +14,11 @@ The application follows the preferred language from macOS: **Czech, English, or 
 
 ## Four corners — your rules
 
-Choose an action separately for each screen corner in **NOVEC Hot Corners → Hot Corner Settings…** in the menu bar:
+Choose an action separately for each screen corner in **Rohy → Hot Corner Settings…** in the menu bar. Each corner can run an ordered sequence; drag actions to reorder them.
 
 - Mission Control, show application windows, or show desktop (native macOS actions)
 - Screenshot toolbar, system-wide Dictation using **Fn + D**, or Enter
-- Any keyboard shortcut such as `cmd+shift+5`, `ctrl+up`, or `fn+d`
+- A searchable catalog of 1,858 supported key/modifier combinations, or a manually entered shortcut such as `cmd+shift+5`, `ctrl+up`, or `fn+d`
 - A command executed visibly in macOS Terminal
 - An installed application selected with the file chooser
 - Disable a corner individually
@@ -36,11 +36,10 @@ The default mapping remains:
 
 ## Install
 
-1. Open [Releases](https://github.com/jnovec/novec-mac-hot-corners/releases/latest).
-2. Download **NOVEC-Hot-Corners-v0.3.0-macOS-universal.zip** — **not** GitHub's automatically generated source ZIP.
-3. Extract the whole ZIP, then open `install.command` next to `NOVEC Hot Corners.app`.
-4. Allow the app in System Settings → Privacy & Security → Accessibility, and enable Dictation in Keyboard settings.
-5. The GUI opens on first launch. Afterward, open settings anytime from the **NOVEC icon in the macOS menu bar**.
+1. Open [GitHub Actions](https://github.com/jnovec/novec-mac-hot-corners/actions/workflows/build-release.yml) and select a successful run from `feature/rohy-v2-alpha`.
+2. Download its **Rohy-macOS-universal** artifact, extract it, then open `install.command` next to `Rohy.app`.
+3. Allow Rohy in System Settings → Privacy & Security → Accessibility, and enable Dictation in Keyboard settings.
+4. Open settings from the Rohy menu-bar icon.
 
 The installer backs up any previous version, installs into `~/Applications`, starts the app and registers quiet autostart on GUI login. No n8n server, Docker or administrator access is required.
 

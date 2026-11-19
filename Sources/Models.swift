@@ -85,15 +85,49 @@ enum CornerAction: String, Codable, CaseIterable, Identifiable {
 }
 
 struct CornerRule: Codable, Equatable {
-    var action: CornerAction = .none
+    var actions: [CornerAction]
     var enabled: Bool = true
     var shortcut: String = "cmd+shift+5"
     var command: String = ""
     var applicationPath: String = ""
 
+    var action: CornerAction {
+        get { actions.first ?? .none }
+        set { if actions.isEmpty { actions = [newValue] } else { actions[0] = newValue } }
+    }
+
+    var usesNativeDockAction: Bool { actions.count == 1 && actions[0].dockValue != nil }
+    var hasMonitorAction: Bool { actions.contains { $0 != .none && $0.dockValue == nil } }
+
     init(action: CornerAction = .none, enabled: Bool = true) {
-        self.action = action
+        actions = action == .none ? [] : [action]
         self.enabled = enabled
+    }
+
+    static func reordered(_ actions: [CornerAction], from source: Int, to destination: Int) -> [CornerAction] {
+        guard actions.indices.contains(source), destination >= 0, destination < actions.count else { return actions }
+        var result = actions
+        let item = result.remove(at: source)
+        result.insert(item, at: destination)
+        return result
+    }
+
+    enum CodingKeys: String, CodingKey { case actions, action, enabled, shortcut, command, applicationPath }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        actions = try c.decodeIfPresent([CornerAction].self, forKey: .actions) ?? [try c.decodeIfPresent(CornerAction.self, forKey: .action) ?? .none].filter { $0 != .none }
+        shortcut = try c.decodeIfPresent(String.self, forKey: .shortcut) ?? "cmd+shift+5"
+        command = try c.decodeIfPresent(String.self, forKey: .command) ?? ""
+        applicationPath = try c.decodeIfPresent(String.self, forKey: .applicationPath) ?? ""
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(actions, forKey: .actions)
+        try c.encode(enabled, forKey: .enabled)
+        try c.encode(shortcut, forKey: .shortcut)
+        try c.encode(command, forKey: .command)
+        try c.encode(applicationPath, forKey: .applicationPath)
     }
 }
 
@@ -115,7 +149,49 @@ struct AppConfiguration: Codable {
     }
 }
 
+struct ShortcutChoice: Identifiable {
+    let id: String
+    let title: String
+}
+
 struct KeyboardShortcut {
+    static let catalog: [ShortcutChoice] = {
+        let popular = [
+            ShortcutChoice(id: "cmd+shift+5", title: "Screenshot options (⌘⇧5)"),
+            ShortcutChoice(id: "cmd+shift+4", title: "Capture selection (⌘⇧4)"),
+            ShortcutChoice(id: "cmd+space", title: "Spotlight (⌘Space)"),
+            ShortcutChoice(id: "ctrl+up", title: "Mission Control (⌃↑)"),
+            ShortcutChoice(id: "ctrl+down", title: "App windows (⌃↓)"),
+            ShortcutChoice(id: "cmd+tab", title: "Switch applications (⌘Tab)"),
+            ShortcutChoice(id: "cmd+`", title: "Switch windows (⌘`)"),
+            ShortcutChoice(id: "cmd+q", title: "Quit app (⌘Q)"),
+            ShortcutChoice(id: "cmd+w", title: "Close window (⌘W)"),
+            ShortcutChoice(id: "cmd+c", title: "Copy (⌘C)"),
+            ShortcutChoice(id: "cmd+v", title: "Paste (⌘V)"),
+            ShortcutChoice(id: "cmd+z", title: "Undo (⌘Z)"),
+            ShortcutChoice(id: "fn+d", title: "Dictation (Fn+D)"),
+            ShortcutChoice(id: "enter", title: "Return"),
+            ShortcutChoice(id: "space", title: "Space")
+        ]
+        let keys = Array("abcdefghijklmnopqrstuvwxyz0123456789").map(String.init) + [
+            "enter", "esc", "space", "delete", "tab", "left", "right", "down", "up", "`"
+        ] + (1...12).map { "f\($0)" }
+        let modifiers = ["cmd", "shift", "option", "control", "fn"]
+        var seen = Set(popular.map(\.id))
+        var result = popular
+        for key in keys {
+            for mask in 0..<(1 << modifiers.count) {
+                let prefix = modifiers.enumerated().compactMap { offset, name in
+                    (mask & (1 << offset)) == 0 ? nil : name
+                }
+                let id = (prefix + [key]).joined(separator: "+")
+                if seen.insert(id).inserted {
+                    result.append(ShortcutChoice(id: id, title: id))
+                }
+            }
+        }
+        return result
+    }()
     let key: CGKeyCode
     let flags: CGEventFlags
 
@@ -147,7 +223,7 @@ struct KeyboardShortcut {
             "t":17, "u":32, "v":9, "w":13, "x":7, "y":16, "z":6,
             "0":29, "1":18, "2":19, "3":20, "4":21, "5":23,
             "6":22, "7":26, "8":28, "9":25,
-            "enter":36, "return":36, "esc":53, "escape":53, "space":49,
+            "enter":36, "return":36, "esc":53, "escape":53, "space":49, "`":50,
             "delete":51, "backspace":51, "tab":48,
             "left":123, "right":124, "down":125, "up":126,
             "f1":122, "f2":120, "f3":99, "f4":118, "f5":96,
@@ -199,7 +275,9 @@ final class CornerStore: ObservableObject {
         var desired: [CornerID: Int] = [:]
         for corner in CornerID.allCases {
             let rule = config.rule(corner)
-            desired[corner] = rule.enabled ? (rule.action.dockValue ?? 1) : 1
+            desired[corner] = rule.enabled && rule.usesNativeDockAction
+                ? (rule.actions[0].dockValue ?? 1)
+                : 1
         }
         guard desired != appliedDock else { return }
         appliedDock = desired
@@ -246,6 +324,18 @@ func runSelfTest() {
     precondition(CornerID.at(CGPoint(x:1,y:1),frame:frame,threshold:8) == .bottomLeft)
     precondition(CornerID.at(CGPoint(x:999,y:1),frame:frame,threshold:8) == .bottomRight)
     precondition(CornerID.at(CGPoint(x:400,y:400),frame:frame,threshold:8) == nil)
+    let legacy = Data("{\"action\":\"shortcut\",\"enabled\":true,\"shortcut\":\"cmd+a\",\"command\":\"\",\"applicationPath\":\"\"}".utf8)
+    let migrated = try! JSONDecoder().decode(CornerRule.self, from: legacy)
+    precondition(migrated.actions == [.shortcut])
+    precondition(CornerRule.reordered([.enter, .shortcut], from: 0, to: 1) == [.shortcut, .enter])
+    precondition(KeyboardShortcut.catalog.contains { $0.id == "cmd+shift+5" })
+    precondition(KeyboardShortcut.catalog.count == 1858)
+    precondition(KeyboardShortcut.catalog.allSatisfy { KeyboardShortcut.parse($0.id) != nil })
+    precondition(CornerRule(action: .missionControl).usesNativeDockAction)
+    precondition(!CornerRule(action: .missionControl).hasMonitorAction)
+    var mixed = CornerRule(action: .missionControl)
+    mixed.actions.append(.enter)
+    precondition(!mixed.usesNativeDockAction && mixed.hasMonitorAction)
     precondition(AppConfiguration.defaults.rule(.topRight).action == .dictation)
     precondition(AppConfiguration.defaults.rule(.bottomRight).action == .enter)
     precondition(KeyboardShortcut.parse("fn+d")?.key == 2)
@@ -267,5 +357,5 @@ func runSelfTest() {
             }
         }
     }
-    print("HOT_CORNERS_V03_SELF_TEST_OK")
+    print("HOT_CORNERS_V20_ALPHA_SELF_TEST_OK")
 }

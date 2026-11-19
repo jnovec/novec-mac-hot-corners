@@ -16,7 +16,7 @@
 "status.saved" = "Nastavení uloženo";
 "status.screenshotOpened" = "Otevřeno: Screenshot";
 "status.invalidShortcut" = "Neplatná klávesová zkratka";
-"status.accessibilityNeeded" = "Povol přístupnost pro NOVEC Hot Corners";
+"status.accessibilityNeeded" = "Povol přístupnost pro Rohy";
 "status.keyEventFailed" = "Nelze vytvořit klávesovou událost";
 "status.keyPosted" = "Odesláno: %@";
 "status.shortcutName" = "Klávesová zkratka";
@@ -28,10 +28,13 @@
 "status.applicationStarted" = "Aplikace spuštěna";
 "status.applicationFailed" = "Spuštění aplikace selhalo";
 "menu.settings" = "Nastavení aktivních rohů…";
-"menu.quit" = "Ukončit NOVEC Hot Corners";
-"window.title" = "NOVEC Hot Corners — Nastavení";
+"menu.quit" = "Ukončit Rohy";
+"window.title" = "Rohy — Nastavení";
 "ui.enabled" = "Najetí povoleno";
 "ui.action" = "Akce";
+"ui.actions" = "Posloupnost akcí";
+"ui.searchShortcuts" = "Hledat klávesové zkratky";
+"ui.shortcutPickerHelp" = "Vyhledat zkratky";
 "ui.shortcutPlaceholder" = "Např. cmd+shift+5";
 "ui.invalidShortcut" = "Neplatná zkratka";
 "ui.shortcutExamples" = "Příklady: cmd+shift+5, ctrl+up, fn+d";
